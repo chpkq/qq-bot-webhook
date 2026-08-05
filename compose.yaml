@@ -1,0 +1,29 @@
+services:
+  qq-bot-webhook:
+    build:
+      context: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_PORT: "9002"
+      DATABASE_PATH: /data/qq-bot.db
+    ports:
+      - "9002:9002"
+    volumes:
+      - qq-bot-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:9002/healthz', timeout=2)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  qq-bot-data:
